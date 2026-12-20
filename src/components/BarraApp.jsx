@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { House, ChevronLeft } from 'lucide-react'
 import { metas } from '../data/metas.js'
@@ -7,6 +7,7 @@ import { SLUG_PAIS } from '../lib/rutas.js'
 import { FAMILIA, IPHONE, enApp, vibrar } from '../lib/plataforma.js'
 import Flag from './Flag.jsx'
 import { useAtras } from '../lib/atras.js'
+import Segmentos from './Segmentos.jsx'
 
 const TABS = [
   { id: 'inicio', to: '/', nombre: 'Inicio' },
@@ -30,6 +31,7 @@ export default function BarraApp() {
   const { pathname } = useLocation()
   const activa = tabActiva(pathname)
   const atras = useAtras()
+  const nav = useNavigate()
   const chica = useEncoger()
   const enInicio = pathname === '/'
 
@@ -69,30 +71,24 @@ export default function BarraApp() {
           </motion.button>
         )}
       </AnimatePresence>
-      <motion.nav
-        layout transition={{ type: 'spring', damping: 26, stiffness: 300 }}
-        className={`vidrio pointer-events-auto flex items-center rounded-full p-1 ${FAMILIA === 'windows' ? 'rounded-2xl' : ''}`}
-        aria-label="Secciones"
-      >
-        {TABS.map((t) => {
-          const on = activa === t.id
-          return (
-            <Link
-              key={t.id} to={t.to} aria-label={t.nombre} aria-current={on ? 'page' : undefined}
-              className={`pulsable relative flex flex-col items-center justify-center rounded-full transition-[width,height] duration-300 ${chica ? 'h-10 w-14' : 'h-12 w-21'}`}
-            >
-              {on && (
-                <motion.span
-                  layoutId="lente"
-                  className={`absolute inset-0 ${FAMILIA === 'windows' ? 'rounded-xl' : 'rounded-full'} bg-(--fg)/10 shadow-[inset_0_1px_1px_rgb(255_255_255/0.35)]`}
-                  transition={{ type: 'spring', damping: 24, stiffness: 340 }}
-                />
-              )}
-              <span className={`relative transition ${on ? 'text-(--accent)' : ''}`}><Icono t={t} /></span>
-              {!chica && <span className={`relative mt-0.5 text-[10px] font-semibold tracking-tight ${on ? 'text-(--accent)' : 'text-(--muted)'}`}>{t.nombre}</span>}
-            </Link>
-          )
-        })}
+      <motion.nav layout transition={{ type: 'spring', damping: 26, stiffness: 300 }} className={`vidrio pointer-events-auto rounded-full p-1 ${FAMILIA === 'windows' ? 'rounded-2xl' : ''}`} aria-label="Secciones">
+        {/* presiona y arrastra la lente entre pestañas, como en iOS 26 */}
+        <Segmentos
+          ariaLabel="Secciones" valor={activa} repetir onChange={(id) => nav(TABS.find((t) => t.id === id).to)}
+          claseLente={FAMILIA === 'windows' ? 'rounded-xl!' : ''}
+          opciones={TABS.map((t) => {
+            const on = activa === t.id
+            return {
+              id: t.id, etiqueta: t.nombre,
+              contenido: (
+                <span className={`flex flex-col items-center justify-center transition-[width,height] duration-300 ${chica ? 'h-10 w-14' : 'h-12 w-21'}`}>
+                  <span className={on ? 'text-(--accent)' : ''}><Icono t={t} /></span>
+                  {!chica && <span className={`mt-0.5 text-[10px] font-semibold tracking-tight ${on ? 'text-(--accent)' : 'text-(--muted)'}`}>{t.nombre}</span>}
+                </span>
+              ),
+            }
+          })}
+        />
       </motion.nav>
       {IPHONE && <GestoAtras />}
     </div>

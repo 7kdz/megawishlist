@@ -1,5 +1,6 @@
 import creditos from '../data/creditos.json'
 import { useTema } from '../lib/tema.js'
+import { mini } from '../lib/foto.js'
 
 export default function Creditos() {
   useTema({ modo: 'claro' })
@@ -13,7 +14,7 @@ export default function Creditos() {
       <ul className="mt-10 divide-y divide-(--line) rounded-3xl bg-(--card) px-6 ring-1 ring-(--line)">
         {items.map(([archivo, c]) => (
           <li key={archivo} className="flex flex-col gap-1 py-4 text-sm sm:flex-row sm:items-center sm:gap-4">
-            <img src={`./fotos/${archivo}`} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
+            <img src={mini(`./fotos/${archivo}`)} alt="" loading="lazy" decoding="async" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
             <span className="flex-1">{c.autor || 'Autor desconocido'} · <span className="text-(--muted)">{c.licencia}</span></span>
             <a href={c.fuente} target="_blank" rel="noreferrer" className="text-(--accent) hover:underline">Fuente</a>
           </li>

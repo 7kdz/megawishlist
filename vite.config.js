@@ -13,7 +13,7 @@ function serviceWorker() {
     apply: 'build',
     generateBundle(_, bundle) {
       const app = Object.keys(bundle).filter((f) => /\.(js|css|html)$/.test(f))
-      const fijos = ['./', 'manifest.webmanifest', 'img/logo.png', 'img/favicon.png', 'img/app/icon-192.png', 'img/app/icon-512.png', 'img/app/apple-touch-icon.png']
+      const fijos = ['./', 'manifest.webmanifest', 'img/logo.webp', 'img/favicon.png', 'img/app/icon-192.png']
       const lista = [...fijos, ...app]
       const contenido = Object.values(bundle).map((b) => b.code ?? (typeof b.source === 'string' ? b.source : b.fileName)).join('|')
       const version = createHash('sha1').update(lista.join('|') + contenido).digest('hex').slice(0, 10)

@@ -6,6 +6,7 @@ import { metasDe, resumen, CATEGORIAS, precioEn, portada, TIPOS } from '../lib/m
 import { fmtCorto, progreso } from '../lib/money.js'
 import { SLUG_PAIS, PAIS_SLUG, rutaMeta } from '../lib/rutas.js'
 import Progress from '../components/Progress.jsx'
+import { foto as fuentes, mini } from '../lib/foto.js'
 
 const FRANJAS = {
   CO: [['#FCD116', 2], ['#003893', 1], ['#CE1126', 1]],
@@ -52,7 +53,7 @@ export default function Pais() {
         <section className="mx-auto max-w-7xl px-5 pb-16">
           <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
             <Link to={rutaMeta(top, pais)} className="group relative block aspect-[4/5] overflow-hidden rounded-[36px] sm:aspect-[21/9]">
-              <img src={portada(top, pais)} alt={top.nombre} className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
+              <img {...fuentes(portada(top, pais), '(min-width: 1280px) 1240px, 100vw')} alt={top.nombre} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent sm:bg-gradient-to-r sm:from-black/80 sm:via-black/30" />
               <div className="absolute inset-x-0 bottom-0 p-8 text-white sm:inset-y-0 sm:flex sm:max-w-xl sm:flex-col sm:justify-center sm:p-14">
                 <span className="w-fit rounded-full bg-white px-3 py-1 text-xs font-bold tracking-wide text-black uppercase">Mi número 1</span>
@@ -87,7 +88,7 @@ export default function Pais() {
                 initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08, duration: 0.7, ease }}
               >
                 <Link to={`/${PAIS_SLUG[pais]}/${c.id}`} className="group relative block h-full overflow-hidden rounded-[28px]">
-                  <img src={foto} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                  <img {...fuentes(foto, grande ? '(min-width: 768px) 66vw, 100vw' : '(min-width: 768px) 33vw, 100vw')} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
                     <div>
@@ -126,7 +127,7 @@ export default function Pais() {
                 <motion.li key={m.id} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.04, duration: 0.5 }}>
                   <Link to={rutaMeta(m, pais)} className="group grid grid-cols-[3.5rem_5rem_1fr_auto] items-center gap-4 border-b border-(--line) py-5 sm:grid-cols-[5rem_8rem_1fr_auto] sm:gap-6">
                     <span className="text-4xl font-semibold tracking-tighter text-(--accent) tabular-nums sm:text-6xl">{String(i + 1).padStart(2, '0')}</span>
-                    <img src={portada(m, pais)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                    <img src={mini(portada(m, pais))} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-xl object-cover" />
                     <div className="min-w-0">
                       <div className="text-xs font-medium text-(--muted) uppercase">{TIPOS[m.tipo]}{m.estado ? ` · ${m.estado}` : ''}</div>
                       <div className="truncate text-lg font-semibold tracking-tight sm:text-2xl">{m.nombre}</div>
@@ -155,7 +156,7 @@ export default function Pais() {
               const p = precioEn(m, pais)
               return (
                 <Link key={m.id} to={rutaMeta(m, pais)} className="group flex items-center gap-5 rounded-3xl bg-(--card) p-4 ring-1 ring-(--line) transition hover:shadow-lg">
-                  <img src={portada(m, pais)} alt="" className="aspect-[4/3] w-36 rounded-2xl object-cover grayscale transition group-hover:grayscale-0" />
+                  <img src={mini(portada(m, pais))} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-36 rounded-2xl object-cover grayscale transition group-hover:grayscale-0" />
                   <div>
                     <div className="text-lg font-semibold tracking-tight">{m.nombre}</div>
                     <div className="text-sm text-(--muted)">{m.lema}</div>

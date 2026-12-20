@@ -19,13 +19,14 @@ export default function Actualizacion() {
 
   useEffect(() => {
     if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
-    let recargar = false
+    // recarga solo cuando la persona tocó "Actualizar" (no la primera vez que se instala)
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (recargar) return
-      recargar = true
+      if (!window.__actualizando || window.__recargado) return
+      window.__recargado = true
       location.reload()
     })
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // se registra cuando la página ya cargó, para no competir con las fotos de la primera visita
+    const registrar = () => navigator.serviceWorker.register('./sw.js').then((reg) => {
       const vigilar = (w) => w && w.addEventListener('statechange', () => {
         if (w.state === 'installed' && navigator.serviceWorker.controller) setEspera(w)
       })
@@ -35,6 +36,8 @@ export default function Actualizacion() {
       // revisa si hay versión nueva al volver a la app
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}) })
     }).catch(() => {})
+    if (document.readyState === 'complete') setTimeout(registrar, 1500)
+    else window.addEventListener('load', () => setTimeout(registrar, 1500), { once: true })
   }, [])
 
   const aviso = espera ? 'nueva' : offline ? 'offline' : null
@@ -51,7 +54,7 @@ export default function Actualizacion() {
           {aviso === 'nueva' ? (
             <>
               <span>Hay una versión nueva</span>
-              <button onClick={() => espera.postMessage('saltar')} className="pulsable flex cursor-pointer items-center gap-1.5 rounded-full bg-(--accent) px-3 py-1.5 font-medium text-white">
+              <button onClick={() => { window.__actualizando = true; espera.postMessage('saltar') }} className="pulsable flex cursor-pointer items-center gap-1.5 rounded-full bg-(--accent) px-3 py-1.5 font-medium text-white">
                 <RefreshCw className="size-3.5" /> Actualizar
               </button>
             </>

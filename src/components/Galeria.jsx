@@ -1,7 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'motion/react'
+import Segmentos from './Segmentos.jsx'
 import { ChevronLeft, ChevronRight, X, Expand } from 'lucide-react'
+import { foto as fuentes, mini } from '../lib/foto.js'
 
 // fotos: [{ src, grupo, alt, color, pais }]
 // color: el color elegido arriba. Cada foto es de un color si tiene `color`
@@ -34,15 +36,18 @@ export default function Galeria({ fotos, color = null, colores = [], pais = null
         <p className="mb-5 text-sm text-(--muted)">No tengo fotos en {color}; aquí están todos los ángulos en {otrosColores.join(' y ')}.</p>
       )}
       {grupos.length > 2 && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          {grupos.map((g) => (
-            <button
-              key={g} onClick={() => setGrupo(g)}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition ${g === grupo ? 'bg-(--fg) text-(--bg)' : 'bg-(--card) text-(--fg) ring-1 ring-(--line) hover:opacity-80'}`}
-            >
-              {g} <span className="opacity-50">{g === 'Todas' ? base.length : base.filter((f) => f.grupo === g).length}</span>
-            </button>
-          ))}
+        // presiona y arrastra la lente para cambiar de grupo; si no caben, la fila se desliza
+        <div className="no-scrollbar mb-6 max-w-full overflow-x-auto">
+          <Segmentos
+            ariaLabel="Grupos de fotos" valor={grupo} onChange={setGrupo} mantener
+            className="vidrio w-fit rounded-full p-1"
+            claseOpcion="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium"
+            claseActiva="font-semibold"
+            opciones={grupos.map((g) => ({
+              id: g, etiqueta: g,
+              contenido: <>{g} <span className="opacity-50">{g === 'Todas' ? base.length : base.filter((f) => f.grupo === g).length}</span></>,
+            }))}
+          />
         </div>
       )}
       {/* miniaturas completas (sin recortar); al tocar una se abre grande en el visor */}
@@ -53,7 +58,7 @@ export default function Galeria({ fotos, color = null, colores = [], pais = null
             className={`group relative cursor-zoom-in overflow-hidden rounded-2xl bg-(--card) ring-1 ring-(--line) ${i === 0 && lista.length > 4 ? 'col-span-2 row-span-2' : ''}`}
             initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
           >
-            <img src={f.src} alt={f.alt ?? ''} loading="lazy" className="aspect-3/2 h-full w-full object-contain transition duration-500 group-hover:scale-105" />
+            <img {...fuentes(f.src, i === 0 && lista.length > 4 ? '(min-width: 1024px) 50vw, (min-width: 640px) 66vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')} alt={f.alt ?? ''} loading="lazy" decoding="async" className="aspect-3/2 h-full w-full object-contain transition duration-500 group-hover:scale-105" />
             <span className="absolute right-2 bottom-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 backdrop-blur transition group-hover:opacity-100">
               <Expand className="size-3.5" />
             </span>
@@ -121,7 +126,7 @@ export function Visor({ fotos, i, setI }) {
         >
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.img
-              key={f.src} src={f.src} alt={f.alt ?? ''} draggable={false} custom={dir}
+              key={f.src} {...fuentes(f.src, '100vw')} alt={f.alt ?? ''} draggable={false} custom={dir}
               className="pointer-events-none absolute inset-0 h-full w-full object-contain px-2 sm:px-20"
               variants={{
                 entra: (d) => ({ x: d > 0 ? '55%' : d < 0 ? '-55%' : 0, opacity: 0, scale: d === 0 ? 0.94 : 1 }),
@@ -148,7 +153,7 @@ export function Visor({ fotos, i, setI }) {
               key={x.src} onClick={() => { setDir(k > i ? 1 : -1); setI(k) }} aria-label={`Foto ${k + 1}`}
               className={`shrink-0 cursor-pointer overflow-hidden rounded-lg transition-all duration-300 ${k === i ? 'w-20 opacity-100 ring-2 ring-white' : 'w-12 opacity-45 hover:opacity-100'}`}
             >
-              <img src={x.src} alt="" loading="lazy" className="h-14 w-full object-cover" />
+              <img src={mini(x.src)} alt="" loading="lazy" decoding="async" className="h-14 w-full object-cover" />
             </button>
           ))}
         </div>

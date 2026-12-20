@@ -8,7 +8,7 @@ const APP = 'metas-app-' + VERSION
 const FOTOS = 'metas-fotos'
 const MAPA = 'metas-mapa'
 const PRECACHE = __PRECACHE__
-const MAX_FOTOS = 600
+const MAX_FOTOS = 900
 const MAX_MAPA = 300
 
 self.addEventListener('install', (e) => {
@@ -67,7 +67,7 @@ self.addEventListener('fetch', (e) => {
     return
   }
 
-  if (u.pathname.includes('/fotos/')) { e.respondWith(guardadaYActualiza(e, FOTOS, MAX_FOTOS)); return }
+  if (u.pathname.includes('/fotos/') || u.pathname.includes('/mini/')) { e.respondWith(guardadaYActualiza(e, FOTOS, MAX_FOTOS)); return }
 
   // archivos de la app y fuentes: primero lo guardado (tienen el hash en el nombre)
   e.respondWith((async () => {

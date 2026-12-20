@@ -1,20 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { mini } from '../lib/foto.js'
 import { motion, AnimatePresence } from 'motion/react'
 import { ChevronLeft, ChevronRight, Rotate3d } from 'lucide-react'
 
 // Visor 360°: una serie de fotos del carro alrededor (una cada pocos grados).
 // Se gira arrastrando (mouse o dedo), con las flechas o con el teclado.
 // frames: ['./fotos/.../00.webp', ...]  (0 = de frente, en orden de giro)
-export default function Giro360({ frames, alt = '', inicio = 2 }) {
+export default function Giro360({ frames: originales, alt = '', inicio = 2 }) {
+  // basta la versión de 960 px salvo en pantallas grandes de alta densidad (Mac Retina)
+  const [frames] = useState(() => (Math.min(window.screen?.width || window.innerWidth, window.innerWidth, 1240) * (window.devicePixelRatio || 1) <= 1300 ? originales.map((f) => mini(f, 960)) : originales))
   const n = frames.length
+  // no baja los cuadros hasta que el visor está cerca de verse
+  const [cerca, setCerca] = useState(false)
   const [i, setI] = useState(inicio % n)
   const [cargadas, setCargadas] = useState(0)
   const [tocado, setTocado] = useState(false)
   const arrastre = useRef(null)
   const caja = useRef(null)
 
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setCerca(true); io.disconnect() } }, { rootMargin: '500px' })
+    if (caja.current) io.observe(caja.current)
+    return () => io.disconnect()
+  }, [])
+
   // precarga del set completo (al cambiar de color el componente se monta de nuevo)
   useEffect(() => {
+    if (!cerca) return
     let vivo = true
     let listo = 0
     frames.forEach((src) => {
@@ -23,7 +35,7 @@ export default function Giro360({ frames, alt = '', inicio = 2 }) {
       im.src = src
     })
     return () => { vivo = false }
-  }, [frames])
+  }, [frames, cerca])
 
   const listo = cargadas >= n
   const ir = useCallback((d) => setI((x) => (((x + d) % n) + n) % n), [n])
@@ -66,12 +78,13 @@ export default function Giro360({ frames, alt = '', inicio = 2 }) {
       >
         {/* sombra en el piso */}
         <div className="absolute inset-x-[16%] bottom-[24%] h-[7%] rounded-[50%] bg-black/30 blur-2xl" />
-        {frames.map((src, k) => (
+        {(cerca ? frames : [frames[i]]).map((src, j) => { const k = cerca ? j : i; return (
           <img
-            key={src} src={src} alt={k === i ? alt : ''} draggable={false}
+            key={src} src={src} alt={k === i ? alt : ''} draggable={false} decoding="async" loading={cerca ? undefined : 'lazy'}
             className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${k === i ? 'opacity-100' : 'opacity-0'}`}
           />
-        ))}
+        ) })}
+
         <AnimatePresence>
           {!listo && (
             <motion.div exit={{ opacity: 0 }} className="absolute inset-x-0 bottom-0 mx-auto h-0.5 max-w-xs overflow-hidden rounded-full bg-current/10">

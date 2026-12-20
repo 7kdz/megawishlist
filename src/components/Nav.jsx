@@ -1,4 +1,5 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import Segmentos from './Segmentos.jsx'
 import { metas } from '../data/metas.js'
 import { PAIS_SLUG, SLUG_PAIS } from '../lib/rutas.js'
 import { CATEGORIAS } from '../lib/metas.js'
@@ -10,6 +11,7 @@ import { BotonInstalar } from './Instalar.jsx'
 // Resto: barra de vidrio a lo ancho. En el celular los países están en la barra de abajo.
 export default function Nav() {
   const { pathname } = useLocation()
+  const nav = useNavigate()
   const partes = pathname.split('/').filter(Boolean)
   const idMeta = partes[0] === 'meta' ? partes[1] : partes.length === 3 ? partes[2] : null
   const meta = idMeta ? metas.find((m) => m.id === idMeta) : null
@@ -22,7 +24,7 @@ export default function Nav() {
       <div className="vidrio iphone:mt-1.5 iphone:rounded-full rounded-none transition-colors duration-500">
         <nav className="mx-auto flex h-12 max-w-7xl items-center gap-2 px-5 text-sm iphone:px-2">
           <Link to="/" className="pulsable flex shrink-0 items-center gap-2.5 font-semibold tracking-tight" aria-label="Inicio">
-            <img src="./img/logo.png" alt="" className="size-8 rounded-full ring-1 ring-(--line)" />
+            <img src="./img/logo.webp" alt="" className="size-8 rounded-full ring-1 ring-(--line)" />
             <span className="hidden sm:inline">Mega Wishlist</span>
           </Link>
           <div className="flex min-w-0 items-center gap-2">
@@ -44,14 +46,12 @@ export default function Nav() {
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <BotonInstalar className="hidden md:inline-flex" />
-            {['CO', 'RU'].map((p) => (
-              <NavLink
-                key={p} to={`/${PAIS_SLUG[p]}`}
-                className={({ isActive }) => `pulsable hidden items-center gap-1.5 rounded-full px-3 py-1 md:flex ${isActive ? 'bg-(--fg) text-(--bg)' : 'hover:bg-(--line)'}`}
-              >
-                <Flag pais={p} className="h-3 w-4" /> {p === 'CO' ? 'Colombia' : 'Rusia'}
-              </NavLink>
-            ))}
+            {/* países: presiona y arrastra la lente entre Colombia y Rusia */}
+            <Segmentos
+              ariaLabel="País" valor={SLUG_PAIS[partes[0]] ?? null} repetir onChange={(p) => nav(`/${PAIS_SLUG[p]}`)}
+              className="hidden md:flex" claseOpcion="flex items-center gap-1.5 rounded-full px-3 py-1"
+              opciones={['CO', 'RU'].map((p) => ({ id: p, etiqueta: p === 'CO' ? 'Colombia' : 'Rusia', contenido: <><Flag pais={p} className="h-3 w-4" /> {p === 'CO' ? 'Colombia' : 'Rusia'}</> }))}
+            />
             {/* en el celular, a la derecha: botón de instalar si se puede */}
             <BotonInstalar compacto className="md:hidden" />
           </div>

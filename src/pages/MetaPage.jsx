@@ -11,9 +11,10 @@ import Figura from '../components/Figura.jsx'
 import Flag from '../components/Flag.jsx'
 import Progress from '../components/Progress.jsx'
 import Galeria, { Visor } from '../components/Galeria.jsx'
-import { vibrar } from '../lib/plataforma.js'
+import Segmentos from '../components/Segmentos.jsx'
 import Mapa from '../components/Mapa.jsx'
 import Giro360 from '../components/Giro360.jsx'
+import { foto as fuentes, mini } from '../lib/foto.js'
 
 const ease = [0.22, 1, 0.36, 1]
 const aparecer = {
@@ -28,6 +29,9 @@ const TITULO = {
   motos: 'font-cond font-extrabold uppercase italic tracking-tight',
   apartamentos: 'font-serif font-light tracking-tight',
 }
+
+// muestra de un color: textura, dos tonos o color plano
+const fondoColor = (c) => (c.muestra ? { background: `${c.hex} url(${mini(c.muestra)}) center / cover` } : { background: c.hex2 ? `linear-gradient(135deg, ${c.hex} 55%, ${c.hex2} 55%)` : c.hex })
 
 function Titulo({ tit, children, className = '' }) {
   return <motion.h2 {...aparecer} className={`text-4xl sm:text-6xl ${tit} ${className}`}>{children}</motion.h2>
@@ -101,14 +105,16 @@ function Meta() {
               {secciones.map(([a, t]) => <a key={a} href={`#${a}`} onClick={(e) => { e.preventDefault(); document.getElementById(a)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} className="pulsable text-(--muted) hover:text-(--fg)">{t}</a>)}
             </div>
             {colores.length > 1 && (
-              <div className="flex shrink-0 items-center gap-2 max-sm:order-first max-sm:border-r max-sm:pr-4 sm:border-l sm:pl-5 border-(--line)">
-                {colores.map((c, i) => (
-                  <button
-                    key={c.nombre} onClick={() => { vibrar(); setCi(i) }} title={c.nombre} aria-label={`Color ${c.nombre}`} aria-pressed={i === ci}
-                    className={`pulsable size-7 cursor-pointer rounded-full ring-1 ring-(--line) sm:size-6 ${i === ci ? 'outline-2 outline-offset-2 outline-(--accent)' : 'hover:scale-110'}`}
-                    style={c.muestra ? { background: `${c.hex} url(${c.muestra}) center / cover` } : { background: c.hex2 ? `linear-gradient(135deg, ${c.hex} 55%, ${c.hex2} 55%)` : c.hex }}
-                  />
-                ))}
+              <div className="flex shrink-0 items-center max-sm:order-first max-sm:border-r max-sm:pr-3 sm:border-l sm:pl-4 border-(--line)">
+                {/* presiona y arrastra el anillo entre colores */}
+                <Segmentos
+                  ariaLabel="Colores" valor={ci} onChange={setCi} mantener
+                  claseLente="lente-anillo" claseOpcion="grid size-9 place-items-center rounded-full"
+                  opciones={colores.map((c, i) => ({
+                    id: i, etiqueta: `Color ${c.nombre}`,
+                    contenido: <span className="block size-6.5 rounded-full ring-1 ring-(--line) sm:size-6" style={fondoColor(c)} />,
+                  }))}
+                />
               </div>
             )}
           </div>
@@ -125,17 +131,14 @@ function Meta() {
                 <p className="mt-3 text-(--muted)">360° · {(color.giro ? color : conGiro[0]).nombre}</p>
               </div>
               {conGiro.length > 1 && (
-                <div className="flex gap-2">
-                  {conGiro.map((c) => {
-                    const k = colores.indexOf(c)
-                    return (
-                      <button key={c.nombre} onClick={() => setCi(k)} className={`flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm ring-1 transition ${k === ci ? 'bg-(--fg) text-(--bg) ring-(--fg)' : 'ring-(--line) hover:bg-(--card)'}`}>
-                        <span className="size-6 rounded-full ring-1 ring-black/10" style={{ background: c.hex }} />
-                        {c.nombre}
-                      </button>
-                    )
-                  })}
-                </div>
+                <Segmentos
+                  ariaLabel="Color del 360" valor={ci} onChange={setCi} mantener
+                  className="vidrio rounded-full p-1" claseOpcion="flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-medium"
+                  opciones={conGiro.map((c) => ({
+                    id: colores.indexOf(c), etiqueta: c.nombre,
+                    contenido: <><span className="size-6 rounded-full ring-1 ring-black/10" style={fondoColor(c)} />{c.nombre}</>,
+                  }))}
+                />
               )}
             </div>
             <motion.div {...aparecer} className="mt-6">
@@ -262,7 +265,7 @@ function HeroFoto({ meta, foto, color, tit, abrir }) {
     <section className="relative h-[min(calc(100svh-var(--nav-h)),62vw)] min-h-[520px] overflow-hidden">
       <AnimatePresence mode="popLayout">
         <motion.img
-          key={foto} src={foto} alt={`${meta.nombre} ${color.nombre}`}
+          key={foto} {...fuentes(foto, '100vw')} fetchPriority="high" alt={`${meta.nombre} ${color.nombre}`}
           className="absolute inset-0 h-full w-full object-cover"
           initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease }}
         />
@@ -301,7 +304,7 @@ function HeroRecorte({ meta, foto, color, tit, abrir }) {
           <div className="absolute inset-x-[18%] bottom-[22%] h-[7%] rounded-[50%] bg-black/30 blur-2xl" />
           <AnimatePresence mode="wait">
             <motion.img
-              key={foto} src={foto} alt={`${meta.nombre} ${color.nombre}`}
+              key={foto} {...fuentes(foto, '(min-width: 1280px) 1240px, 100vw')} fetchPriority="high" alt={`${meta.nombre} ${color.nombre}`}
               onClick={abrir} className="relative mx-auto max-h-[62vh] w-full cursor-zoom-in object-contain"
               initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.7, ease }}
             />
@@ -332,7 +335,7 @@ function HeroMoto({ meta, foto, color, tit, abrir }) {
           </div>
           <AnimatePresence mode="wait">
             <motion.img
-              key={foto} src={foto} alt={`${meta.nombre} ${color.nombre}`}
+              key={foto} {...fuentes(foto, '(min-width: 768px) 40vw, 100vw')} fetchPriority="high" alt={`${meta.nombre} ${color.nombre}`}
               initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -40 }} transition={{ duration: 0.7, ease }}
               onClick={abrir} className="mx-auto max-h-[78vh] w-auto cursor-zoom-in rounded-[32px] object-cover shadow-2xl shadow-black/40"
             />
@@ -354,7 +357,7 @@ function HeroMoto({ meta, foto, color, tit, abrir }) {
         {meta.lema && <p className="mt-4 max-w-xl text-xl text-(--muted)">{meta.lema}</p>}
         <AnimatePresence mode="wait">
           <motion.div key={foto} initial={{ opacity: 0, x: 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -80 }} transition={{ duration: 0.6, ease }} className="mt-10 overflow-hidden rounded-[32px] bg-(--card) shadow-2xl shadow-black/30">
-            {foto ? <img src={foto} alt={`${meta.nombre} ${color.nombre}`} onClick={abrir} className="max-h-[70vh] w-full cursor-zoom-in object-contain" /> : <Figura tipo="moto" color={color} className="mx-auto max-h-[60vh] w-full p-10" />}
+            {foto ? <img {...fuentes(foto, '(min-width: 1280px) 1240px, 100vw')} fetchPriority="high" alt={`${meta.nombre} ${color.nombre}`} onClick={abrir} className="max-h-[70vh] w-full cursor-zoom-in object-contain" /> : <Figura tipo="moto" color={color} className="mx-auto max-h-[60vh] w-full p-10" />}
           </motion.div>
         </AnimatePresence>
         {color.nombre && <p className="mt-4 text-center text-sm text-(--muted)">{color.nombre}</p>}
@@ -399,7 +402,7 @@ function Versiones({ meta, color, objIdx, tit, abrir }) {
               <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-(--bg)">
                 {foto ? (
                   <button onClick={() => { const conFoto = meta.versiones.map((x) => ({ src: x.foto ?? color.foto, alt: x.nombre })).filter((x) => x.src); abrir(conFoto, Math.max(0, conFoto.findIndex((x) => x.alt === v.nombre))) }} className="group h-full w-full cursor-zoom-in" aria-label={`Ver ${v.nombre} en grande`}>
-                    <img src={foto} alt={v.nombre} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                    <img {...fuentes(foto, '(min-width: 768px) 33vw, 100vw')} alt={v.nombre} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   </button>
                 ) : <Figura tipo={meta.tipo} color={color} className="h-full w-full p-6" />}
               </div>
@@ -544,7 +547,7 @@ function Siguiente({ meta, pais, tit }) {
   if (!sig || sig.id === meta.id) return null
   return (
     <Link to={rutaMeta(sig, pais)} className="group relative block h-[50vh] min-h-[320px] overflow-hidden">
-      <img src={portada(sig, pais)} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
+      <img {...fuentes(portada(sig, pais), '100vw')} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
       <div className="absolute inset-0 bg-black/55 transition group-hover:bg-black/40" />
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
         <span className="text-sm tracking-[0.3em] text-white/70 uppercase">Siguiente</span>

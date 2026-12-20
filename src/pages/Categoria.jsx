@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, MapPin, BedDouble, Bath, Car, Ruler } from 'lucide-react'
@@ -5,8 +6,10 @@ import { useTema, TEMAS_CATEGORIA } from '../lib/tema.js'
 import { metasDe, CATEGORIAS, precioEn, portada, puesto } from '../lib/metas.js'
 import { fmtCorto, PAISES } from '../lib/money.js'
 import { SLUG_PAIS, rutaMeta } from '../lib/rutas.js'
-import MapaVarios from '../components/MapaVarios.jsx'
+// el mapa (Leaflet, pesado) solo se descarga en la página de apartamentos
+const MapaVarios = lazy(() => import('../components/MapaVarios.jsx'))
 import Flag from '../components/Flag.jsx'
+import { foto as fuentes, mini } from '../lib/foto.js'
 
 const ease = [0.22, 1, 0.36, 1]
 
@@ -48,7 +51,7 @@ function Camionetas({ pais, ahora, despues }) {
           >
             <Link to={rutaMeta(m, pais)} className="group relative block h-[85vh] min-h-[520px] overflow-hidden rounded-[36px]">
               <motion.img
-                src={portada(m, pais)} alt={m.nombre}
+                {...fuentes(portada(m, pais), '100vw')} alt={m.nombre} decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
                 initial={{ scale: 1.15 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.8, ease }}
               />
@@ -109,7 +112,7 @@ function Motos({ pais, ahora, despues }) {
             >
               <Link to={rutaMeta(m, pais)} className="group flex h-full flex-col overflow-hidden rounded-[28px] shadow-xl shadow-black/10 transition hover:-translate-y-2" style={{ background: t.fondo, color: oscuro ? '#fff' : '#0b0b0d' }}>
                 <div className="relative aspect-[4/3] overflow-hidden bg-white">
-                  <img src={portada(m, pais)} alt={m.nombre} className={`h-full w-full transition duration-700 group-hover:scale-105 ${(!m.portada && m.colores?.[0]?.vertical) ? 'object-cover' : 'object-contain p-4 pt-10'}`} />
+                  <img {...fuentes(portada(m, pais), '(min-width: 1024px) 25vw, 320px')} alt={m.nombre} loading="lazy" decoding="async" className={`h-full w-full transition duration-700 group-hover:scale-105 ${(!m.portada && m.colores?.[0]?.vertical) ? 'object-cover' : 'object-contain p-4 pt-10'}`} />
                   <span className="absolute top-3 left-4 font-cond text-4xl font-extrabold italic drop-shadow-[0_2px_6px_rgba(0,0,0,.45)]" style={{ color: (!m.portada && m.colores?.[0]?.vertical) ? '#fff' : t.acento ?? '#0b0b0d' }}>
                     {puesto(m, pais) ? `#${puesto(m, pais)}` : ''}
                   </span>
@@ -142,7 +145,7 @@ function Motos({ pais, ahora, despues }) {
                   {todas.map((m) => (
                     <th key={m.id} className="px-3 pb-6 align-bottom">
                       <Link to={rutaMeta(m, pais)} className="block">
-                        <img src={portada(m, pais)} alt="" className={`mb-3 aspect-[4/3] w-full rounded-xl bg-white ${(!m.portada && m.colores?.[0]?.vertical) ? 'object-cover' : 'object-contain p-2'}`} />
+                        <img src={mini(portada(m, pais))} alt="" loading="lazy" decoding="async" className={`mb-3 aspect-[4/3] w-full rounded-xl bg-white ${(!m.portada && m.colores?.[0]?.vertical) ? 'object-cover' : 'object-contain p-2'}`} />
                         <span className="font-cond text-xl leading-tight font-semibold uppercase">{m.nombre}</span>
                       </Link>
                     </th>
@@ -179,10 +182,12 @@ function Apartamentos({ pais, ahora }) {
 
       {conMapa.length > 1 && (
         <section className="mx-auto max-w-7xl px-5 pb-16">
-          <MapaVarios
-            color="#b5532f"
-            puntos={conMapa.map((m, i) => ({ id: m.id, to: rutaMeta(m, pais), lat: m.ubicacion.lat, lon: m.ubicacion.lon, n: i + 1, titulo: `${m.zona} · ${fmtCorto(precioEn(m, pais).precio.COP, 'COP')}` }))}
-          />
+          <Suspense fallback={<div className="h-[420px] w-full animate-pulse rounded-[28px] bg-(--card)" />}>
+            <MapaVarios
+              color="#b5532f"
+              puntos={conMapa.map((m, i) => ({ id: m.id, to: rutaMeta(m, pais), lat: m.ubicacion.lat, lon: m.ubicacion.lon, n: i + 1, titulo: `${m.zona} · ${fmtCorto(precioEn(m, pais).precio.COP, 'COP')}` }))}
+            />
+          </Suspense>
         </section>
       )}
 
@@ -198,10 +203,10 @@ function Apartamentos({ pais, ahora }) {
             >
               <Link to={rutaMeta(m, pais)} className={`group grid items-center gap-8 md:grid-cols-[1.4fr_1fr] ${izq ? '' : 'md:[&>*:first-child]:order-2'}`}>
                 <div className="relative overflow-hidden rounded-[4px]">
-                  <img src={portada(m, pais)} alt={m.nombre} className="aspect-[4/3] w-full object-cover transition duration-1000 group-hover:scale-105" />
+                  <img {...fuentes(portada(m, pais), '(min-width: 768px) 58vw, 100vw')} alt={m.nombre} loading={i ? 'lazy' : undefined} decoding="async" className="aspect-[4/3] w-full object-cover transition duration-1000 group-hover:scale-105" />
                   {m.galeria?.length > 1 && (
                     <div className="absolute right-3 bottom-3 flex gap-1.5">
-                      {m.galeria.slice(1, 4).map((g) => <img key={g.src} src={g.src} alt="" className="size-16 rounded-[3px] object-cover ring-2 ring-white" />)}
+                      {m.galeria.slice(1, 4).map((g) => <img key={g.src} src={mini(g.src)} alt="" loading="lazy" decoding="async" className="size-16 rounded-[3px] object-cover ring-2 ring-white" />)}
                       {m.galeria.length > 4 && <span className="grid size-16 place-items-center rounded-[3px] bg-black/60 text-sm font-medium text-white ring-2 ring-white">+{m.galeria.length - 4}</span>}
                     </div>
                   )}

@@ -6,6 +6,7 @@ import { metasDe, resumen, CATEGORIAS } from '../lib/metas.js'
 import { fmtCorto } from '../lib/money.js'
 import { PAIS_SLUG } from '../lib/rutas.js'
 import Flag from '../components/Flag.jsx'
+import { foto as fuentes } from '../lib/foto.js'
 
 const PANELES = [
   { pais: 'CO', nombre: 'Colombia', foto: './fotos/apto-ciudad-del-rio/10.webp', frase: 'Medellín, la Prado y las motos.' },
@@ -18,7 +19,7 @@ export default function Inicio() {
     <main className="min-h-[calc(100svh-var(--nav-h))] bg-[#050506]">
       <div className="flex flex-col items-center px-5 pt-14 pb-10 text-center">
         <motion.img
-          src="./img/logo.png" alt="" className="size-20 rounded-full ring-2 ring-white/20"
+          src="./img/logo.webp" alt="" className="size-20 rounded-full ring-2 ring-white/20"
           initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6 }}
         />
         <motion.h1
@@ -38,7 +39,7 @@ export default function Inicio() {
           return (
             <motion.div key={p.pais} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.12, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
               <Link to={`/${PAIS_SLUG[p.pais]}`} className="group relative block h-[70vh] min-h-[480px] overflow-hidden rounded-[32px]">
-                <img src={p.foto} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
+                <img {...fuentes(p.foto, '(min-width: 768px) 50vw, 100vw')} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover transition duration-[1.5s] group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
                 <div className="absolute top-6 left-6"><Flag pais={p.pais} className="h-8 w-12 shadow-lg" /></div>
                 <div className="absolute top-6 right-6 rounded-full bg-white/15 p-3 text-white backdrop-blur transition group-hover:bg-white group-hover:text-black">

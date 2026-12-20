@@ -39,6 +39,8 @@ const ENTRADA = IPHONE
 function Paginas() {
   const { pathname } = useLocation()
   return (
+    // overflow-x-clip: la entrada desde la derecha no ensancha la página (y no rompe las barras fijas)
+    <div className="overflow-x-clip">
     <motion.div key={pathname} initial={ENTRADA.initial} animate={{ x: 0, y: 0, opacity: 1 }} transition={ENTRADA.transition}>
       <Suspense fallback={<main className="min-h-dvh" />}>
         <Routes>
@@ -52,6 +54,7 @@ function Paginas() {
         </Routes>
       </Suspense>
     </motion.div>
+    </div>
   )
 }
 
