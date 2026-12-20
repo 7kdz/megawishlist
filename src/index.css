@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/800-italic.css";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --color-ink: #0b0b0d;
+  --color-mute: #6e6e73;
+  --color-paper: #f5f5f7;
+  --color-sky: #c4e8f4;
+  --color-sky-deep: #8fcde3;
+  --color-mask: #d23a2f;
+}
+
+/* ── variantes por plataforma (las marca src/lib/plataforma.js en <html>) ──
+   apple:   iPhone, iPad y Mac      iphone:  iPhone y iPad (táctil)
+   android: Android                 windows: Windows
+   app:     abierta como app instalada (pantalla de inicio, Dock, menú Inicio) */
+@custom-variant apple (&:where([data-familia="apple"], [data-familia="apple"] *));
+@custom-variant iphone (&:where([data-os="ios"], [data-os="ios"] *, [data-os="ipados"], [data-os="ipados"] *));
+@custom-variant android (&:where([data-os="android"], [data-os="android"] *));
+@custom-variant windows (&:where([data-os="windows"], [data-os="windows"] *));
+@custom-variant app (&:where([data-app], [data-app] *));
+
+:root {
+  --bg: #f5f5f7; --fg: #0b0b0d; --muted: #6e6e73; --card: #ffffff; --line: rgb(0 0 0 / 0.08); --accent: #d23a2f;
+  /* zonas seguras (notch, Dynamic Island, barra de inicio) */
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  /* alto del encabezado de arriba; lo usan las barras fijas y los saltos a secciones */
+  --nav-h: calc(3rem + var(--sa-t));
+  /* espacio que ocupa la barra de abajo en el celular */
+  --tab-h: 0px;
+  --resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-os="ios"], [data-os="ipados"] { --nav-h: calc(3.375rem + var(--sa-t)); }
+@media (max-width: 767px) {
+  :root { --tab-h: calc(4.75rem + var(--sa-b)); }
+  [data-os="android"] { --tab-h: calc(5rem + var(--sa-b)); }
+}
+
+html { scroll-behavior: smooth; background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  overflow-x: clip;
+  background: var(--bg); color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-left: var(--sa-l); padding-right: var(--sa-r);
+}
+/* el cambio suave de colores solo entre páginas, no al abrir la primera (evita el destello) */
+html[data-listo] body {
+  transition: background-color .5s ease, color .5s ease;
+}
+/* los saltos a #galeria, #precio… quedan debajo del encabezado y de la barra de secciones */
+section[id] { scroll-margin-top: calc(var(--nav-h) + 4.5rem); }
+::selection { background: var(--accent); color: white; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.texto-hueco { -webkit-text-stroke: 1.5px currentColor; color: transparent; }
+/* los mapas no se montan encima del encabezado ni de la barra de abajo */
+.leaflet-container { font-family: inherit; isolation: isolate; z-index: 0; }
+
+/* ── como app instalada: se siente nativa ── */
+[data-app] body { overscroll-behavior-y: none; }
+[data-app] a, [data-app] button, [data-app] img { -webkit-touch-callout: none; }
+[data-app] nav, [data-app] button { -webkit-user-select: none; user-select: none; }
+button, a { touch-action: manipulation; }
+
+@layer components {
+/* ─────────────────────────────────────────────────────────────
+   VIDRIO · .vidrio cambia según la plataforma
+   ───────────────────────────────────────────────────────────── */
+.vidrio {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 30px -12px rgb(0 0 0 / 0.25);
+}
+/* Apple: vidrio líquido. Más transparente, borde de luz que cambia con el ángulo y brillo arriba */
+[data-familia="apple"] .vidrio {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%),
+    color-mix(in oklab, var(--bg) 48%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(200%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.45),
+    inset 0 -1px 1px rgb(0 0 0 / 0.06),
+    0 0 0 0.5px rgb(0 0 0 / 0.08),
+    0 12px 40px -12px rgb(0 0 0 / 0.35),
+    0 2px 6px -2px rgb(0 0 0 / 0.12);
+}
+[data-familia="apple"] .vidrio::after {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.3) 85%, rgb(255 255 255 / 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Android: Material, superficie tonal casi sólida y sombra de elevación */
+[data-os="android"] .vidrio {
+  background: color-mix(in oklab, var(--bg) 90%, var(--accent) 4%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 4px 12px -2px rgb(0 0 0 / 0.14);
+}
+/* Windows: acrílico, más denso y con un borde fino */
+[data-os="windows"] .vidrio {
+  background: color-mix(in oklab, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  backdrop-filter: blur(30px) saturate(125%);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg) 9%, transparent), 0 8px 24px -10px rgb(0 0 0 / 0.3);
+}
+/* vidrio sobre fotos u oscuro (visor, botones encima de imágenes) */
+.vidrio-oscuro {
+  position: relative;
+  background: rgb(30 30 32 / 0.45);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(255 255 255 / 0.18), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  color: white;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidrio, [data-familia="apple"] .vidrio, [data-os="windows"] .vidrio { background: var(--bg); }
+  .vidrio-oscuro { background: rgb(30 30 32 / 0.9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio, [data-familia="apple"] .vidrio, [data-os="windows"] .vidrio { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* al tocar: en Apple se hunde con resorte; en el resto, un leve oscurecido */
+.pulsable { transition: transform .35s var(--resorte), opacity .2s, background-color .2s; }
+.pulsable:active { transform: scale(0.94); }
+[data-familia="apple"] .pulsable:active { transform: scale(0.9); transition-duration: .12s; }
+[data-os="android"] .pulsable:active { transform: none; opacity: .7; }
+}
+
+/* ── encabezado en iPhone como app: la barra de estado es transparente,
+   en temas claros se oscurece un poco para que la hora se lea ── */
+.velo-estado { display: none; }
+[data-app][data-os="ios"] .velo-estado, [data-app][data-os="ipados"] .velo-estado {
+  display: block; position: absolute; inset: 0 0 auto 0; height: calc(var(--sa-t) + 0.5rem); pointer-events: none;
+}
+[data-app][data-modo="claro"] .velo-estado { background: linear-gradient(rgb(0 0 0 / 0.35), transparent); }
+[data-app][data-modo="oscuro"] .velo-estado { background: linear-gradient(rgb(0 0 0 / 0.5), transparent); }
+
+/* ── Windows/Mac instalada con la barra de título integrada ── */
+@media (display-mode: window-controls-overlay) {
+  .encabezado {
+    padding-top: 0 !important;
+    padding-left: env(titlebar-area-x, 0);
+    padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+    app-region: drag; -webkit-app-region: drag;
+  }
+  .encabezado nav { height: env(titlebar-area-height, 3rem); }
+  .encabezado a, .encabezado button { app-region: no-drag; -webkit-app-region: no-drag; }
+  :root { --nav-h: env(titlebar-area-height, 3rem); }
+}
+
+/* si el sistema pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pulsable, .pulsable:active { transition: none; transform: none; }
+}

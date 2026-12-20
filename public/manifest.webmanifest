@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "Mega Wishlist",
+  "short_name": "Wishlist",
+  "description": "Mis metas grandes en Colombia y Rusia: camionetas, motos y apartamentos, con precios y cuánto me falta.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "categories": ["lifestyle", "finance", "personalization"],
+  "icons": [
+    { "src": "img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Colombia", "short_name": "Colombia", "url": "./#/colombia", "icons": [{ "src": "img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rusia", "short_name": "Rusia", "url": "./#/rusia", "icons": [{ "src": "img/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Prado VX 2023", "short_name": "Prado", "url": "./#/colombia/camionetas/prado-vx-2023", "icons": [{ "src": "img/app/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "img/app/captura-ancha.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Las metas en Colombia" },
+    { "src": "img/app/captura-celular.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "La Prado VX 2023" }
+  ]
+}
