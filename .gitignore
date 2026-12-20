@@ -24,8 +24,8 @@ dist-ssr
 *.sw?
 
 # Carpetas con fotos originales (ya convertidas en public/fotos)
-lolo/
-gg/
-prado27/
-crf250r/
-xr300l/
+/lolo/
+/gg/
+/prado27/
+/crf250r/
+/xr300l/
